@@ -7,6 +7,4 @@
 - Hors ligne : `sw.js` (réseau d'abord, cache ensuite). Incrémenter VERSION à chaque mise en ligne.
 - Rappels : raccourci « Assiette vers Rappels » (shortcuts://run-shortcut?...&input=text) ; retour via `#import=` (fusion sans doublons, clé = norm(nom)).
 - Hébergement : GitHub Pages, dépôt public `assiette`. Aucune donnée perso dans le code.
-- Alimentation : sans calories ni pesée. Tend vers le végétarien, petit budget, bio, de saison. Protéines : œufs, lentilles, pois cassés, pois chiches, tofu, PST, fromage blanc, skyr.
-- Contraintes de cuisine pour TOUTE recette proposée : une casserole moyenne, une petite poêle inox (ça accroche), deux feux, micro-ondes, PAS DE FOUR, petit frigo, pas de congélateur.
-- Cuisson à l'huile de coco, huile d'olive pour l'assaisonnement. Lentilles à cuisson rapide (8 min) : peu de liquide.
+- Contraintes de cuisine et repères alimentaires personnels : dans sa mémoire Claude (pas dans le dépôt, qui est public).
