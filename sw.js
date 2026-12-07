@@ -1,5 +1,5 @@
 // Changer VERSION à chaque mise en ligne pour rafraîchir le cache.
-const VERSION = 'assiette-v4';
+const VERSION = 'assiette-v5';
 const FICHIERS = ['./', 'index.html', 'manifest.webmanifest', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', e => {
