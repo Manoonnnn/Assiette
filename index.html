@@ -112,6 +112,16 @@ nav button.active{color:var(--vert)}
       <button class="btn-l" id="b-vider">Retirer les cochés</button></div>
     <ul class="liste" id="l-faits"></ul>
 
+    <div class="bloc" id="bloc-rappels">
+      <h2>Rappels · liste « Courses »</h2>
+      <p>Envoyez les articles à acheter vers vos Rappels, ou récupérez ceux des Rappels ici.</p>
+      <div class="rang">
+        <button class="btn btn-p" id="b-envoyer">Envoyer</button>
+        <button class="btn btn-s" id="b-recuperer">Récupérer</button>
+      </div>
+      <button class="btn btn-p" id="b-coller" style="width:100%;margin-top:10px;display:none">Coller la liste des Rappels</button>
+    </div>
+
     <div class="bloc">
       <h2>Sauvegarde</h2>
       <p>Vos données restent dans ce téléphone. Gardez une copie de temps en temps (dans Fichiers ou iCloud Drive).</p>
@@ -269,6 +279,52 @@ $('#fichier').addEventListener('change', async e => {
   } catch { alert("Ce fichier n'est pas une sauvegarde Assiette valide."); }
 });
 
+/* ---------- Rappels Apple (via Raccourcis) ---------- */
+const enTexte = a => a.qte ? `${a.nom} (${a.qte})` : a.nom;
+
+// Fusionne des lignes « Nom (qté) » sans doublons ; renvoie le nombre d'articles nouveaux.
+function fusionner(texte) {
+  let n = 0;
+  texte.split(/\r?\n/).map(l => l.replace(/^[-•*\s]+/, '').trim()).filter(Boolean).forEach(l => {
+    const m = l.match(/^(.*?)\s*\(([^()]+)\)$/);
+    if (ajouterArticle(m ? m[1] : l, m ? m[2] : '')) n++;
+  });
+  enregistrer(); afficherListe(); suggestions();
+  return n;
+}
+const bilan = n => toast(n ? `${n} article${n > 1 ? 's' : ''} ajouté${n > 1 ? 's' : ''} depuis les Rappels` : 'Rien de nouveau dans les Rappels');
+
+$('#b-envoyer').addEventListener('click', () => {
+  const a = D.liste.filter(x => !x.fait);
+  if (!a.length) return toast('Aucun article à envoyer');
+  location.href = 'shortcuts://run-shortcut?name=' + encodeURIComponent('Assiette vers Rappels') +
+    '&input=text&text=' + encodeURIComponent(a.map(enTexte).join('\n'));
+});
+
+$('#b-recuperer').addEventListener('click', () => {
+  $('#b-coller').style.display = '';
+  location.href = 'shortcuts://run-shortcut?name=' + encodeURIComponent('Rappels vers Assiette');
+});
+
+$('#b-coller').addEventListener('click', async () => {
+  let t = '';
+  try { t = await navigator.clipboard.readText(); } catch {}
+  if (!t) t = prompt('Collez ici la liste copiée par le raccourci :') || '';
+  if (!t.trim()) return;
+  $('#b-coller').style.display = 'none';
+  bilan(fusionner(t));
+});
+
+// Import par l'adresse : …/#import=Lentilles%0ATofu
+function importerAdresse() {
+  if (!location.hash.startsWith('#import=')) return;
+  let t = '';
+  try { t = decodeURIComponent(location.hash.slice(8).replace(/\+/g, ' ')); } catch {}
+  history.replaceState(null, '', location.pathname + location.search);
+  if (t) { onglet('liste'); bilan(fusionner(t)); }
+}
+window.addEventListener('hashchange', importerAdresse);
+
 /* ---------- Onglets ---------- */
 const TITRES = { liste: 'Liste', recettes: 'Recettes', courses: 'Courses faites' };
 function onglet(v) {
@@ -282,6 +338,7 @@ document.querySelectorAll('nav button').forEach(b => b.addEventListener('click',
 
 function toutAfficher() { afficherListe(); suggestions(); }
 toutAfficher();
+importerAdresse();
 
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 </script>
