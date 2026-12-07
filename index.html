@@ -240,7 +240,7 @@ textarea.champ{min-height:120px;resize:vertical;line-height:1.5}
     </div>
 
     <div class="bloc">
-      <h2>Sauvegarde <small style="float:right;font-weight:400;color:var(--doux);font-size:13px">version 12</small></h2>
+      <h2>Sauvegarde <small style="float:right;font-weight:400;color:var(--doux);font-size:13px">version 13</small></h2>
       <p>Vos données restent dans ce téléphone. Gardez une copie de temps en temps (dans Fichiers ou iCloud Drive).</p>
       <div class="rang">
         <button class="btn btn-s" id="b-sauver">Sauvegarder</button>
@@ -1953,7 +1953,14 @@ function toutAfficher() { afficherListe(); afficherStock(); suggestions(); affic
 toutAfficher();
 importerAdresse();
 
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+if ('serviceWorker' in navigator) {
+  const avait = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(reg => {
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) reg.update(); });
+  }).catch(() => {});
+  // Nouvelle version installée : recharger une fois pour l'afficher
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (avait && !window.recharge) { window.recharge = 1; location.reload(); } });
+}
 </script>
 </body>
 </html>

@@ -1,5 +1,5 @@
 // Changer VERSION à chaque mise en ligne pour rafraîchir le cache.
-const VERSION = 'assiette-v12';
+const VERSION = 'assiette-v13';
 const FICHIERS = ['./', 'index.html', 'manifest.webmanifest', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', e => {
@@ -16,7 +16,7 @@ self.addEventListener('activate', e => {
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return;
   e.respondWith(
-    fetch(e.request)
+    fetch(e.request, { cache: 'no-cache' }) // toujours vérifier s'il y a une nouvelle version
       .then(rep => {
         const copie = rep.clone();
         caches.open(VERSION).then(c => c.put(e.request, copie));
