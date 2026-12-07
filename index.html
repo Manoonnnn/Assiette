@@ -142,7 +142,7 @@ textarea.champ{min-height:120px;resize:vertical;line-height:1.5}
 .anneau strong{font-size:40px;font-weight:800;color:var(--vert);line-height:1}
 .anneau span{color:var(--doux);font-size:14px;margin-top:4px}
 .ok{color:var(--vert);font-weight:700}
-.macros{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:12px;margin-top:16px;text-align:center;font-size:14px}
+.macros{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px;text-align:center;font-size:14px}
 .macros b{display:block;font-size:15px;margin-top:6px}
 .jauge{height:8px;border-radius:9px;background:#EDE6DA;overflow:hidden;margin-top:6px}
 .jauge i{display:block;height:100%;background:var(--vert);border-radius:9px;transition:width .5s}
@@ -540,7 +540,7 @@ function afficherFiche() {
     <button class="retour" data-r="retour">‹ Recettes</button>
     ${r.photo ? `<img class="photo" src="${r.photo}" alt="">` : ''}
     <h2>${esc(r.titre)}</h2>
-    <p class="infos">${r.temps ? r.temps + ' min · ' : ''}≈ ${kc(nut.kcal)} kcal · ${arr(nut.p)} g protéines par portion${nut.inconnus.length ? `<br><small>Sans compter : ${esc(nut.inconnus.join(', '))}</small>` : ''}</p>
+    <p class="infos">${r.temps ? r.temps + ' min · ' : ''}≈ ${kc(nut.kcal)} kcal · ${arr(nut.p)} g protéines · ${kc(nut.ca)} mg calcium par portion${nut.inconnus.length ? `<br><small>Sans compter : ${esc(nut.inconnus.join(', '))}</small>` : ''}</p>
     <div class="tags">${r.etiquettes.map(e => `<span class="tag">${e}</span>`).join('')}</div>
     <div class="portions"><span>Portions</span><div>
       <button data-r="moins" aria-label="Moins">−</button><output>${R.portions}</output><button data-r="plus" aria-label="Plus">+</button></div></div>
@@ -796,12 +796,16 @@ const ALIMENTS_BASE = [
   ["Jus d'orange", "jus d'orange,jus de fruit", 45, .7, 10, .1, '1 verre', 200, 0, ''],
   ['Vin', '', 80, 0, 2, 0, '1 verre', 120, 0, ''],
   ['Bière', 'biere', 42, .4, 3.5, 0, '1 demi', 250, 0, ''],
+  ['Eau riche en calcium', 'eau calcique,contrex,hepar,courmayeur', 0, 0, 0, 0, '1 grand verre', 250, 0, 'C'],
   ['Eau, café, thé, épices', 'eau,sel,poivre,cafe,the,tisane,curry,cumin,curcuma,paprika,cannelle,herbe,herbe de provence,persil,coriandre,basilic,ciboulette,gingembre,muscade,piment,vinaigre,bouillon,levure,thym,laurier,origan', 0, 0, 0, 0, '1 portion', 100, 0, '']
 ];
+// Calcium approximatif, en mg pour 100 g
+const CALCIUM = Object.fromEntries(`Œuf:55|Lentilles (sèches):50|Lentilles cuites:20|Pois cassés (secs):50|Pois chiches (secs):100|Pois chiches cuits:45|Haricots rouges cuits:35|Haricots blancs cuits:60|Tofu ferme:350|Tofu soyeux:100|Tofu fumé:300|Protéines de soja texturées:250|Tempeh:110|Seitan:140|Falafels:60|Fromage blanc:110|Skyr:120|Yaourt nature:150|Yaourt grec:100|Lait demi-écrémé:120|Boisson soja enrichie:120|Boisson avoine:20|Lait de coco:15|Crème fraîche:80|Crème de soja:10|Feta:490|Mozzarella:400|Comté:1000|Parmesan:1150|Chèvre:150|Camembert:380|Ricotta:200|Beurre:15|Pain complet:50|Baguette:25|Pâtes (sèches):20|Pâtes cuites:7|Riz (sec):10|Riz cuit:3|Semoule (sèche):20|Quinoa (sec):47|Boulgour (sec):35|Flocons d'avoine:55|Muesli:60|Galette de sarrasin:15|Farine:15|Pomme de terre:8|Patate douce:30|Carotte:33|Oignon:23|Ail:180|Poireau:60|Épinards:100|Courgette:16|Courge:25|Chou:45|Chou kale:150|Brocoli:47|Chou-fleur:22|Tomate:10|Tomates concassées:25|Concentré de tomate:35|Poivron:10|Concombre:16|Salade verte:35|Champignons:5|Haricots verts:37|Petits pois:25|Betterave cuite:16|Navet:30|Céleri:40|Fenouil:49|Endive:20|Avocat:12|Pomme:6|Poire:9|Banane:5|Orange:40|Clémentine:30|Kiwi:34|Raisin:10|Fruits rouges:20|Compote:5|Citron:26|Raisins secs:50|Dattes:40|Noix:98|Amandes:260|Noix de cajou:37|Cacahuètes:60|Beurre de cacahuète:45|Purée d'amande:270|Tahini:300|Graines de chia:630|Graines de courge:45|Graines de tournesol:80|Houmous:40|Pesto:250|Sauce soja:20|Moutarde:60|Miel:5|Sucre:1|Confiture:15|Chocolat noir:60|Croissant:40|Biscuits:50|Jus d'orange:10|Vin:9|Bière:5|Eau riche en calcium:45`
+  .split('|').map(x => { const i = x.lastIndexOf(':'); return [x.slice(0, i), +x.slice(i + 1)]; }));
 const cleMot = s => ' ' + norm(s).replace(/[^a-z0-9']+/g, ' ').trim().split(' ').map(racine).join(' ') + ' ';
 const ALIM = ALIMENTS_BASE.map(([nom, al, kcal, p, g, l, por, pg, pc, f, cs]) =>
-  ({ nom, kcal, p, g, l, por, pg, pc, f, cs: cs || 15, cles: [nom, ...al.split(',')].filter(Boolean).map(cleMot) }));
-const tousAliments = () => ALIM.concat((D.aliments || []).map(a => Object.assign({ f: '', cs: 15, pc: 0, cles: [cleMot(a.nom)] }, a)));
+  ({ nom, kcal, p, g, l, ca: CALCIUM[nom] || 0, por, pg, pc, f, cs: cs || 15, cles: [nom, ...al.split(',')].filter(Boolean).map(cleMot) }));
+const tousAliments = () => ALIM.concat((D.aliments || []).map(a => Object.assign({ f: '', cs: 15, pc: 0, ca: 0, cles: [cleMot(a.nom)] }, a)));
 
 function trouverAliment(nom) {
   const k = cleMot(nom); let best = null, bl = 0;
@@ -815,9 +819,9 @@ function grammes(i, a) {
     tranche: a.pc || 30, tranches: a.pc || 30 }[norm(i.u || '')];
   return i.q * (t ?? (a.pc || a.pg));
 }
-const ajNut = (n, a, gr) => { n.kcal += a.kcal * gr / 100; n.p += a.p * gr / 100; n.g += a.g * gr / 100; n.l += a.l * gr / 100; };
+const ajNut = (n, a, gr) => { n.kcal += a.kcal * gr / 100; n.p += a.p * gr / 100; n.g += a.g * gr / 100; n.l += a.l * gr / 100; n.ca = (n.ca || 0) + a.ca * gr / 100; };
 function nutRecette(r) {
-  const n = { kcal: 0, p: 0, g: 0, l: 0, prot: false, calc: 0, leg: 0, fruit: 0, inconnus: [] };
+  const n = { kcal: 0, p: 0, g: 0, l: 0, ca: 0, prot: false, calc: 0, leg: 0, fruit: 0, inconnus: [] };
   r.ingredients.forEach(i => {
     const a = trouverAliment(i.nom); if (!a) return n.inconnus.push(i.nom);
     const gr = grammes(i, a) / r.portions; ajNut(n, a, gr);
@@ -842,8 +846,8 @@ function journee(k = S.jour) {
   D.journal = D.journal || {};
   return D.journal[k] = D.journal[k] || { repas: { pdj: [], dej: [], din: [], col: [] }, man: { prot: 0, calc: 0, leg: 0, fruit: 0 } };
 }
-const objectifs = () => D.objectifs || { kcal: 0, p: 0 };
-const totaux = j => Object.values(j.repas).flat().reduce((t, e) => (t.kcal += e.kcal, t.p += e.p, t.g += e.g, t.l += e.l, t), { kcal: 0, p: 0, g: 0, l: 0 });
+const objectifs = () => Object.assign({ kcal: 0, p: 0, ca: 0 }, D.objectifs);
+const totaux = j => Object.values(j.repas).flat().reduce((t, e) => (t.kcal += e.kcal, t.p += e.p, t.g += e.g, t.l += e.l, t.ca += e.ca || 0, t), { kcal: 0, p: 0, g: 0, l: 0, ca: 0 });
 function autoReperes(j) {
   const a = { prot: 0, calc: 0, leg: 0, fruit: 0 };
   Object.values(j.repas).forEach(l => {
@@ -864,7 +868,7 @@ function afficherSuivi() {
     : new Date(S.jour + 'T12:00').toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
   $('#j-suiv').style.visibility = S.jour >= auj ? 'hidden' : '';
   $('#sous-titre').textContent = 'Valeurs approximatives';
-  const C = 2 * Math.PI * 80, pk = o.kcal ? Math.min(1, t.kcal / o.kcal) : 0, pp = o.p ? Math.min(1, t.p / o.p) : 0;
+  const C = 2 * Math.PI * 80, pk = o.kcal ? Math.min(1, t.kcal / o.kcal) : 0, pp = o.p ? Math.min(1, t.p / o.p) : 0, pc = o.ca ? Math.min(1, t.ca / o.ca) : 0;
   $('#j-resume').innerHTML = `
     <div class="anneau"><svg viewBox="0 0 190 190"><circle class="fond" cx="95" cy="95" r="80"/>
       <circle class="val" cx="95" cy="95" r="80" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - pk)}"/></svg>
@@ -872,7 +876,9 @@ function afficherSuivi() {
     <div class="macros">
       <div>Protéines<div class="jauge"><i style="width:${pp * 100}%"></i></div>
         <b>${!o.p ? `${arr(t.p)} g` : t.p >= o.p ? `<span class="ok">✓ ${arr(t.p)} g</span>` : `${arr(t.p)} / ${o.p} g`}</b></div>
-      <div>Glucides<b>${arr(t.g)} g</b></div><div>Lipides<b>${arr(t.l)} g</b></div></div>`;
+      <div>Calcium<div class="jauge"><i style="width:${pc * 100}%"></i></div>
+        <b>${!o.ca ? `${kc(t.ca)} mg` : t.ca >= o.ca ? `<span class="ok">✓ ${kc(t.ca)} mg</span>` : `${kc(t.ca)} / ${kc(o.ca)} mg`}</b></div></div>
+    <p class="infos" style="text-align:center;margin:12px 0 0">Glucides ${arr(t.g)} g · Lipides ${arr(t.l)} g</p>`;
   $('#j-repas').innerHTML = REPAS.map(([k, nom, ico]) => {
     const l = j.repas[k], s = l.reduce((x, e) => x + e.kcal, 0);
     return `<div class="repas"><div class="r-tete"><span class="r-ico">${ico}</span>
@@ -893,7 +899,8 @@ $('#j-resume').addEventListener('click', () => {
   const o = objectifs(), n = x => parseInt(String(x || '').replace(/\D/g, '')) || 0;
   const k = prompt('Objectif minimum de calories par jour (≈ kcal) :', o.kcal || ''); if (k === null) return;
   const p = prompt('Objectif minimum de protéines par jour (g) :', o.p || ''); if (p === null) return;
-  D.objectifs = { kcal: n(k), p: n(p) }; enregistrer(); afficherSuivi();
+  const c = prompt('Objectif minimum de calcium par jour (mg) :', o.ca || ''); if (c === null) return;
+  D.objectifs = { kcal: n(k), p: n(p), ca: n(c) }; enregistrer(); afficherSuivi();
 });
 $('.seg').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { S.seg = b.dataset.s; afficherSuivi(); } });
 $('#j-prec').addEventListener('click', () => { S.jour = jourCle(new Date(new Date(S.jour + 'T12:00') - 864e5)); afficherSuivi(); });
@@ -924,7 +931,7 @@ function choisirAliment(m) {
   const maj2 = () => {
     const q = cleMot($('#a-q').value).trim(), ok = s => !q || cleMot(s).includes(' ' + q.split(' ')[0]);
     const rec = D.recettes.filter(r => ok(r.titre)).slice(0, q ? 8 : 4);
-    const ali = tousAliments().filter(a => a.kcal && (ok(a.nom) || a.cles.some(c => c.includes(' ' + q))))
+    const ali = tousAliments().filter(a => (a.kcal || a.ca) && (ok(a.nom) || a.cles.some(c => c.includes(' ' + q))))
       .sort((a, b) => q ? (cleMot(b.nom).trim() === q) - (cleMot(a.nom).trim() === q) || a.nom.length - b.nom.length : 0).slice(0, 25);
     $('#a-res').innerHTML = rec.map(r => `<li><button data-rec="${r.id}"><b>🍲 ${esc(r.titre)}</b><small>≈ ${kc(nutRecette(r).kcal)} kcal la portion</small></button></li>`).join('')
       + ali.map(a => `<li><button data-ali="${esc(a.nom)}"><b>${esc(a.nom)}</b><small>${esc(a.por)} · ≈ ${kc(a.kcal * a.pg / 100)} kcal</small></button></li>`).join('')
@@ -945,10 +952,11 @@ function creerAliment(m, nom) {
     <label>Portion</label><input class="champ" name="por" value="1 portion">
     <div class="rang"><div><label>≈ kcal la portion</label><input class="champ" name="kcal" inputmode="numeric" required></div>
     <div><label>≈ protéines (g)</label><input class="champ" name="p" inputmode="decimal"></div></div>
+    <label>≈ calcium (mg, facultatif)</label><input class="champ" name="ca" inputmode="numeric">
     <div class="col"><button class="btn btn-p">Continuer</button></div></form>`);
   $('#p-f').addEventListener('submit', e => {
     e.preventDefault(); const f = e.target, n = x => parseFloat(String(x).replace(',', '.')) || 0;
-    const a = { nom: maj(f.nom.value.trim()), por: f.por.value.trim() || '1 portion', pg: 100, kcal: n(f.kcal.value), p: n(f.p.value), g: 0, l: 0 };
+    const a = { nom: maj(f.nom.value.trim()), por: f.por.value.trim() || '1 portion', pg: 100, kcal: n(f.kcal.value), p: n(f.p.value), ca: n(f.ca.value), g: 0, l: 0 };
     D.aliments = (D.aliments || []).filter(x => norm(x.nom) !== norm(a.nom)).concat(a); enregistrer();
     quantite(m, { ali: tousAliments().find(x => x.nom === a.nom) });
   });
@@ -956,12 +964,12 @@ function creerAliment(m, nom) {
 
 function quantite(m, { rec, ali }) {
   let n = 1, rep = m;
-  const base = rec ? nutRecette(rec) : (() => { const x = { kcal: 0, p: 0, g: 0, l: 0 }; ajNut(x, ali, ali.pg); return x; })();
+  const base = rec ? nutRecette(rec) : (() => { const x = { kcal: 0, p: 0, g: 0, l: 0, ca: 0 }; ajNut(x, ali, ali.pg); return x; })();
   const unite = rec ? 'portion' : ali.por;
   const rendu = () => feuille(`<h2>${esc(rec ? rec.titre : ali.nom)}</h2>
     <div class="chips">${REPAS.map(([k, nom]) => `<button class="puce${k === rep ? ' on' : ''}" data-rep="${k}">${nom}</button>`).join('')}</div>
     <div class="qte-grand"><button data-q="-1">−</button><output>${String(n).replace('.', ',')}</output><button data-q="1">+</button></div>
-    <p style="text-align:center;margin:0;color:var(--doux)">× ${esc(unite)} · ≈ <b style="color:var(--texte)">${kc(base.kcal * n)} kcal</b> · ${arr(base.p * n)} g protéines</p>
+    <p style="text-align:center;margin:0;color:var(--doux)">× ${esc(unite)} · ≈ <b style="color:var(--texte)">${kc(base.kcal * n)} kcal</b> · ${arr(base.p * n)} g protéines · ${kc(base.ca * n)} mg calcium</p>
     <div class="col"><button class="btn btn-p" data-ok="1">Ajouter</button></div>`);
   rendu();
   $('#panneau').onclick = e => {
@@ -971,7 +979,7 @@ function quantite(m, { rec, ali }) {
     if (b.dataset.ok) {
       const r = x => Math.max(1, Math.round(x));
       const e2 = { id: id(), nom: rec ? rec.titre : ali.nom, txt: rec ? `${String(n).replace('.', ',')} portion${n > 1 ? 's' : ''}` : n === 1 ? ali.por : `${String(n).replace('.', ',')} × ${ali.por}`,
-        kcal: base.kcal * n, p: base.p * n, g: base.g * n, l: base.l * n,
+        kcal: base.kcal * n, p: base.p * n, ca: base.ca * n, g: base.g * n, l: base.l * n,
         prot: rec ? base.prot : ali.f.includes('P'),
         calc: rec ? base.calc : ali.f.includes('C') ? r(n) : 0, leg: rec ? base.leg : ali.f.includes('L') ? r(n) : 0,
         fruit: rec ? base.fruit : ali.f.includes('F') ? r(n) : 0 };
