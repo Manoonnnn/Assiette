@@ -223,7 +223,7 @@ textarea.champ{min-height:120px;resize:vertical;line-height:1.5}
     </div>
 
     <div class="bloc">
-      <h2>Sauvegarde</h2>
+      <h2>Sauvegarde <small style="float:right;font-weight:400;color:var(--doux);font-size:13px">version 11</small></h2>
       <p>Vos données restent dans ce téléphone. Gardez une copie de temps en temps (dans Fichiers ou iCloud Drive).</p>
       <div class="rang">
         <button class="btn btn-s" id="b-sauver">Sauvegarder</button>
@@ -1543,11 +1543,20 @@ const CALCIUM = Object.fromEntries(`Œuf:55|Lentilles (sèches):50|Lentilles cui
 const cleMot = s => ' ' + norm(s).replace(/[^a-z0-9']+/g, ' ').trim().split(' ').map(racine).join(' ') + ' ';
 const ALIM = ALIMENTS_BASE.map(([nom, al, kcal, p, g, l, por, pg, pc, f, cs]) =>
   ({ nom, kcal, p, g, l, ca: CALCIUM[nom] || 0, por, pg, pc, f, cs: cs || 15, cles: [nom, ...al.split(',')].filter(Boolean).map(cleMot) }));
-const tousAliments = () => ALIM.concat((D.aliments || []).map(a => Object.assign({ f: '', cs: 15, pc: 0, ca: 0, perso: 1, cles: [cleMot(a.nom)] }, a)));
+// Aliments perso ou de marque sans calcium connu : on reprend la valeur de l'aliment de base le plus proche.
+function completer(a) {
+  const x = Object.assign({ f: '', cs: 15, pc: 0, ca: 0, perso: 1, cles: [cleMot(a.nom)] }, a);
+  if (!x.ca) {
+    const b = trouverAliment(x.nom, ALIM);
+    if (b && b.ca) { x.ca = b.ca; x.caEstime = 1; if (b.f.includes('C') && !x.f.includes('C')) x.f += 'C'; if (b.f.includes('P') && !x.f.includes('P')) x.f += 'P'; }
+  }
+  return x;
+}
+const tousAliments = () => ALIM.concat((D.aliments || []).map(completer));
 
-function trouverAliment(nom) {
+function trouverAliment(nom, liste) {
   const k = cleMot(nom); let best = null, bl = 0;
-  for (const a of tousAliments()) for (const c of a.cles) if (c.length > bl && k.includes(c)) { best = a; bl = c.length; }
+  for (const a of liste || tousAliments()) for (const c of a.cles) if (c.length > bl && k.includes(c)) { best = a; bl = c.length; }
   return best;
 }
 function grammes(i, a) {
@@ -1595,11 +1604,21 @@ function autoReperes(j) {
   return a;
 }
 
+function reparerCalcium() {
+  Object.values(D.journal || {}).forEach(j => Object.values(j.repas).flat().forEach(e => {
+    if (e.ca || !e.kcal) return;
+    const r = D.recettes.find(x => x.titre === e.nom);
+    if (r) { const n = nutRecette(r); e.ca = n.ca * e.kcal / (n.kcal || 1); e.calc = e.calc || n.calc; return; }
+    const a = tousAliments().find(x => x.nom === e.nom) || trouverAliment(e.nom, ALIM);
+    if (a && a.ca && a.kcal) { e.ca = a.ca * e.kcal / a.kcal; if (a.f.includes('C') && !e.calc) e.calc = 1; }
+  }));
+}
 function afficherSuivi() {
   $('#s-jour').hidden = S.seg !== 'jour'; $('#s-courses').hidden = S.seg !== 'courses';
   document.querySelectorAll('.seg button').forEach(b => b.classList.toggle('on', b.dataset.s === S.seg));
   $('#titre').textContent = S.seg === 'jour' ? 'Suivi' : 'Courses faites';
   if (S.seg === 'courses') return afficherCourses();
+  reparerCalcium();
   const j = journee(), t = totaux(j), o = objectifs(), auj = jourCle(new Date());
   const hier = jourCle(new Date(Date.now() - 864e5));
   $('#j-date').textContent = S.jour === auj ? "Aujourd'hui" : S.jour === hier ? 'Hier'
@@ -1712,6 +1731,7 @@ function garderProduit(p) {
   const n = p.nutriments, v = k => +n[k + '_100g'] || 0, pg = +p.serving_quantity || 100;
   const a = { nom: nomProduit(p), por: p.serving_size ? '1 portion (' + p.serving_size + ')' : '100 g', pg,
     kcal: v('energy-kcal'), p: v('proteins'), g: v('carbohydrates'), l: v('fat'), ca: v('calcium') * 1000, off: p.code };
+  if (!a.ca) { const b = trouverAliment(a.nom, ALIM); if (b) a.ca = b.ca; }
   a.f = (a.p * pg / 100 >= 8 ? 'P' : '') + (a.ca * pg / 100 >= 100 ? 'C' : '');
   D.aliments = (D.aliments || []).filter(x => norm(x.nom) !== norm(a.nom)).concat(a); enregistrer();
   return tousAliments().find(x => x.nom === a.nom);
