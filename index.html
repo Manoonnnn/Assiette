@@ -173,6 +173,7 @@ textarea.champ{min-height:120px;resize:vertical;line-height:1.5}
 .choix li{border-top:1px solid var(--ligne)}.choix li:first-child{border-top:0}
 .choix button{width:100%;text-align:left;border:0;background:none;padding:12px 14px;min-height:54px}
 .choix small{color:var(--doux);display:block}
+.choix .oubli{float:right;color:var(--doux);font-size:22px;padding:4px 2px 4px 14px;margin:-4px 0}
 .qte-grand{display:flex;align-items:center;justify-content:center;gap:18px;margin:16px 0}
 .qte-grand button{width:56px;height:56px;border-radius:14px;border:0;background:#E6EFEA;color:var(--vert);font-size:30px;font-weight:700}
 .qte-grand output{font-size:34px;font-weight:800;min-width:60px;text-align:center}
@@ -1436,6 +1437,23 @@ const ALIMENTS_BASE = [
   ['Chèvre', 'chevre', 210, 12, 2, 17, '1 portion', 30, 0, 'C'],
   ['Camembert', 'brie', 290, 20, .5, 23, '1 portion', 30, 0, 'C'],
   ['Ricotta', '', 150, 9, 3, 11, '1 portion', 50, 0, 'C'],
+  ['Sardines à l\'huile (boîte)', "sardine,sardine a l'huile,sardine en boite", 210, 24, 0, 13, '1 boîte égouttée', 90, 0, 'PC'],
+  ['Sardines fraîches', 'sardine fraiche', 170, 24, 0, 8, '3 sardines', 120, 40, 'P'],
+  ['Maquereau (boîte)', 'maquereau', 200, 19, 1, 13, '1 boîte', 110, 0, 'P'],
+  ['Thon au naturel (boîte)', 'thon', 115, 26, 0, 1, '1 petite boîte', 100, 0, 'P'],
+  ['Saumon en boîte (avec arêtes)', 'saumon en boite', 150, 21, 0, 7, '½ boîte', 100, 0, 'PC'],
+  ['Saumon', 'saumon frais,saumon fume', 190, 22, 0, 11, '1 portion', 100, 0, 'P'],
+  ['Anchois à l\'huile', 'anchois', 200, 26, 0, 10, '5 filets', 20, 4, ''],
+  ['Crevettes', 'crevette', 95, 20, 0, 1.5, '1 portion', 100, 0, 'P'],
+  ['Moules', 'moule', 120, 20, 4, 3, '1 portion sans coquille', 150, 0, 'P'],
+  ['Petits-suisses', 'petit suisse', 110, 9, 4, 6, '2 petits-suisses', 120, 60, 'PC'],
+  ['Yaourt au soja enrichi', 'yaourt soja,dessert soja', 50, 4, 2, 2.5, '1 pot', 100, 100, 'C'],
+  ['Fromage de brebis', 'brebis,ossau iraty', 400, 25, 0, 33, '1 portion', 30, 0, 'C'],
+  ['Roquefort', 'bleu,fromage bleu', 360, 19, 0, 31, '1 portion', 30, 0, 'C'],
+  ['Graines de sésame', 'graine de sesame,sesame', 600, 20, 12, 50, '1 c.à.s.', 10, 0, 'C', 10],
+  ['Figues sèches', 'figue seche,figue', 250, 3, 55, 1, '3 figues', 60, 20, 'C'],
+  ['Chou chinois', 'pak choi,chou chinois,bok choy', 13, 1.5, 1, .2, '1 portion', 150, 300, 'LC'],
+  ['Cresson', '', 20, 2, 1, .3, '1 bol', 50, 0, 'L'],
   ['Beurre', '', 740, .7, .7, 82, '1 noisette', 10, 0, '', 15],
   ["Huile d'olive", 'huile olive', 900, 0, 0, 100, '1 c.à.s.', 13, 0, '', 13],
   ['Huile de coco', '', 900, 0, 0, 100, '1 c.à.s.', 13, 0, '', 13],
@@ -1499,7 +1517,7 @@ const ALIMENTS_BASE = [
   ['Cacahuètes', 'cacahuete', 590, 26, 13, 49, '1 poignée', 20, 0, ''],
   ['Beurre de cacahuète', 'beurre de cacahuete', 600, 25, 15, 50, '1 c.à.s.', 15, 0, ''],
   ["Purée d'amande", "puree d'amande", 630, 24, 7, 55, '1 c.à.s.', 15, 0, 'C'],
-  ['Tahini', 'tahin,puree de sesame,sesame', 620, 19, 10, 55, '1 c.à.s.', 15, 0, 'C'],
+  ['Tahini', 'tahin,puree de sesame,creme de sesame', 620, 19, 10, 55, '1 c.à.s.', 15, 0, 'C'],
   ['Graines de chia', 'chia', 490, 17, 8, 31, '1 c.à.s.', 12, 0, 'C', 12],
   ['Graines de courge', '', 570, 30, 10, 47, '1 c.à.s.', 10, 0, '', 10],
   ['Graines de tournesol', 'tournesol', 600, 21, 11, 51, '1 c.à.s.', 10, 0, '', 10],
@@ -1520,12 +1538,12 @@ const ALIMENTS_BASE = [
   ['Eau, café, thé, épices', 'eau,sel,poivre,cafe,the,tisane,curry,cumin,curcuma,paprika,cannelle,herbe,herbe de provence,persil,coriandre,basilic,ciboulette,gingembre,muscade,piment,vinaigre,bouillon,levure,thym,laurier,origan', 0, 0, 0, 0, '1 portion', 100, 0, '']
 ];
 // Calcium approximatif, en mg pour 100 g
-const CALCIUM = Object.fromEntries(`Œuf:55|Lentilles (sèches):50|Lentilles cuites:20|Pois cassés (secs):50|Pois chiches (secs):100|Pois chiches cuits:45|Haricots rouges cuits:35|Haricots blancs cuits:60|Tofu ferme:350|Tofu soyeux:100|Tofu fumé:300|Protéines de soja texturées:250|Tempeh:110|Seitan:140|Falafels:60|Fromage blanc:110|Skyr:120|Yaourt nature:150|Yaourt grec:100|Lait demi-écrémé:120|Boisson soja enrichie:120|Boisson avoine:20|Café au lait d'avoine (Oatly bio):10|Lait de coco:15|Crème fraîche:80|Crème de soja:10|Feta:490|Mozzarella:400|Comté:1000|Parmesan:1150|Chèvre:150|Camembert:380|Ricotta:200|Beurre:15|Pain complet:50|Baguette:25|Pâtes (sèches):20|Pâtes cuites:7|Riz (sec):10|Riz cuit:3|Semoule (sèche):20|Quinoa (sec):47|Boulgour (sec):35|Flocons d'avoine:55|Muesli:60|Galette de sarrasin:15|Farine:15|Pomme de terre:8|Patate douce:30|Carotte:33|Oignon:23|Ail:180|Poireau:60|Épinards:100|Courgette:16|Courge:25|Chou:45|Chou kale:150|Brocoli:47|Chou-fleur:22|Tomate:10|Tomates concassées:25|Concentré de tomate:35|Poivron:10|Concombre:16|Salade verte:35|Champignons:5|Haricots verts:37|Petits pois:25|Betterave cuite:16|Navet:30|Céleri:40|Fenouil:49|Endive:20|Avocat:12|Pomme:6|Poire:9|Banane:5|Orange:40|Clémentine:30|Kiwi:34|Raisin:10|Fruits rouges:20|Compote:5|Citron:26|Raisins secs:50|Dattes:40|Noix:98|Amandes:260|Noix de cajou:37|Cacahuètes:60|Beurre de cacahuète:45|Purée d'amande:270|Tahini:300|Graines de chia:630|Graines de courge:45|Graines de tournesol:80|Houmous:40|Pesto:250|Sauce soja:20|Moutarde:60|Miel:5|Sucre:1|Confiture:15|Chocolat noir:60|Croissant:40|Biscuits:50|Jus d'orange:10|Vin:9|Bière:5|Eau riche en calcium:45`
+const CALCIUM = Object.fromEntries(`Œuf:55|Lentilles (sèches):50|Lentilles cuites:20|Pois cassés (secs):50|Pois chiches (secs):100|Pois chiches cuits:45|Haricots rouges cuits:35|Haricots blancs cuits:60|Tofu ferme:350|Tofu soyeux:100|Tofu fumé:300|Protéines de soja texturées:250|Tempeh:110|Seitan:140|Falafels:60|Fromage blanc:110|Skyr:120|Yaourt nature:150|Yaourt grec:100|Lait demi-écrémé:120|Boisson soja enrichie:120|Boisson avoine:20|Café au lait d'avoine (Oatly bio):10|Lait de coco:15|Crème fraîche:80|Crème de soja:10|Feta:490|Mozzarella:400|Comté:1000|Parmesan:1150|Chèvre:150|Camembert:380|Ricotta:200|Sardines à l'huile (boîte):380|Sardines fraîches:85|Maquereau (boîte):20|Thon au naturel (boîte):15|Saumon en boîte (avec arêtes):200|Saumon:12|Anchois à l'huile:230|Crevettes:60|Moules:50|Petits-suisses:110|Yaourt au soja enrichi:120|Fromage de brebis:800|Roquefort:600|Graines de sésame:975|Figues sèches:160|Chou chinois:100|Cresson:160|Beurre:15|Pain complet:50|Baguette:25|Pâtes (sèches):20|Pâtes cuites:7|Riz (sec):10|Riz cuit:3|Semoule (sèche):20|Quinoa (sec):47|Boulgour (sec):35|Flocons d'avoine:55|Muesli:60|Galette de sarrasin:15|Farine:15|Pomme de terre:8|Patate douce:30|Carotte:33|Oignon:23|Ail:180|Poireau:60|Épinards:100|Courgette:16|Courge:25|Chou:45|Chou kale:150|Brocoli:47|Chou-fleur:22|Tomate:10|Tomates concassées:25|Concentré de tomate:35|Poivron:10|Concombre:16|Salade verte:35|Champignons:5|Haricots verts:37|Petits pois:25|Betterave cuite:16|Navet:30|Céleri:40|Fenouil:49|Endive:20|Avocat:12|Pomme:6|Poire:9|Banane:5|Orange:40|Clémentine:30|Kiwi:34|Raisin:10|Fruits rouges:20|Compote:5|Citron:26|Raisins secs:50|Dattes:40|Noix:98|Amandes:260|Noix de cajou:37|Cacahuètes:60|Beurre de cacahuète:45|Purée d'amande:270|Tahini:300|Graines de chia:630|Graines de courge:45|Graines de tournesol:80|Houmous:40|Pesto:250|Sauce soja:20|Moutarde:60|Miel:5|Sucre:1|Confiture:15|Chocolat noir:60|Croissant:40|Biscuits:50|Jus d'orange:10|Vin:9|Bière:5|Eau riche en calcium:45`
   .split('|').map(x => { const i = x.lastIndexOf(':'); return [x.slice(0, i), +x.slice(i + 1)]; }));
 const cleMot = s => ' ' + norm(s).replace(/[^a-z0-9']+/g, ' ').trim().split(' ').map(racine).join(' ') + ' ';
 const ALIM = ALIMENTS_BASE.map(([nom, al, kcal, p, g, l, por, pg, pc, f, cs]) =>
   ({ nom, kcal, p, g, l, ca: CALCIUM[nom] || 0, por, pg, pc, f, cs: cs || 15, cles: [nom, ...al.split(',')].filter(Boolean).map(cleMot) }));
-const tousAliments = () => ALIM.concat((D.aliments || []).map(a => Object.assign({ f: '', cs: 15, pc: 0, ca: 0, cles: [cleMot(a.nom)] }, a)));
+const tousAliments = () => ALIM.concat((D.aliments || []).map(a => Object.assign({ f: '', cs: 15, pc: 0, ca: 0, perso: 1, cles: [cleMot(a.nom)] }, a)));
 
 function trouverAliment(nom) {
   const k = cleMot(nom); let best = null, bl = 0;
@@ -1654,12 +1672,14 @@ function choisirAliment(m) {
     const ali = tousAliments().filter(a => (a.kcal || a.ca) && (ok(a.nom) || a.cles.some(c => c.includes(' ' + q))))
       .sort((a, b) => q ? (cleMot(b.nom).trim() === q) - (cleMot(a.nom).trim() === q) || a.nom.length - b.nom.length : 0).slice(0, 25);
     $('#a-res').innerHTML = rec.map(r => `<li><button data-rec="${r.id}"><b>🍲 ${esc(r.titre)}</b><small>≈ ${kc(nutRecette(r).kcal)} kcal la portion</small></button></li>`).join('')
-      + ali.map(a => `<li><button data-ali="${esc(a.nom)}"><b>${esc(a.nom)}</b><small>${esc(a.por)} · ≈ ${kc(a.kcal * a.pg / 100)} kcal</small></button></li>`).join('')
+      + ali.map(a => `<li><button data-ali="${esc(a.nom)}">${a.perso ? `<span class="oubli" data-oubli="${esc(a.nom)}" aria-label="Oublier">×</span>` : ''}<b>${esc(a.nom)}</b><small>${esc(a.por)} · ≈ ${kc(a.kcal * a.pg / 100)} kcal</small></button></li>`).join('')
       + (q.length > 2 ? `<li><button data-off="1"><b>🔎 Chercher « ${esc($('#a-q').value.trim())} » dans les produits de marque</b><small>Open Food Facts · connexion nécessaire</small></button></li>` : '')
       + (q ? `<li><button data-perso="1"><b>＋ Créer « ${esc($('#a-q').value.trim())} »</b><small>Saisir ses calories approximatives</small></button></li>` : '');
   };
   $('#a-q').addEventListener('input', maj2); maj2();
   $('#a-res').addEventListener('click', e => {
+    const o = e.target.closest('[data-oubli]');
+    if (o) { if (confirm(`Oublier « ${o.dataset.oubli} » ?`)) { D.aliments = D.aliments.filter(x => x.nom !== o.dataset.oubli); enregistrer(); maj2(); } return; }
     const b = e.target.closest('button'); if (!b) return;
     if (b.dataset.rec) quantite(m, { rec: recetteDe(b.dataset.rec) });
     else if (b.dataset.ali) quantite(m, { ali: tousAliments().find(a => a.nom === b.dataset.ali) });
