@@ -240,12 +240,13 @@ textarea.champ{min-height:120px;resize:vertical;line-height:1.5}
     </div>
 
     <div class="bloc">
-      <h2>Sauvegarde <small style="float:right;font-weight:400;color:var(--doux);font-size:13px">version 13</small></h2>
+      <h2>Sauvegarde <small style="float:right;font-weight:400;color:var(--doux);font-size:13px">version 14</small></h2>
       <p>Vos données restent dans ce téléphone. Gardez une copie de temps en temps (dans Fichiers ou iCloud Drive).</p>
       <div class="rang">
         <button class="btn btn-s" id="b-sauver">Sauvegarder</button>
         <button class="btn btn-s" id="b-restaurer">Restaurer</button>
       </div>
+      <button class="btn btn-l" id="b-maj" style="width:100%;margin-top:6px">Forcer la mise à jour de l'appli</button>
       <input type="file" id="fichier" accept="application/json,.json" hidden>
     </div>
   </section>
@@ -1935,6 +1936,14 @@ function chezMoi(nomIngr) {
   return (D.stock || []).some(x => { const b = trouverAliment(x.nom), c = cleMot(x.nom); return (a && b && a === b) || k.includes(c) || c.includes(k); });
 }
 
+$('#b-maj').addEventListener('click', async () => {
+  toast('Mise à jour…');
+  try {
+    for (const r of await navigator.serviceWorker.getRegistrations()) await r.unregister();
+    for (const k of await caches.keys()) await caches.delete(k);
+  } catch {}
+  location.replace(location.pathname + '?maj=' + Date.now()); // vos données ne sont pas touchées
+});
 /* ---------- Onglets ---------- */
 const TITRES = { liste: 'Liste', recettes: 'Recettes', suivi: 'Suivi' };
 function onglet(v) {
