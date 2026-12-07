@@ -185,6 +185,11 @@ textarea.champ{min-height:120px;resize:vertical;line-height:1.5}
 .ligne-c input[type=text]{width:84px;text-align:right;padding:9px 10px}
 .stat{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border-top:1px solid var(--ligne);min-height:50px}
 .stat:first-child{border-top:0}.stat small{color:var(--doux);display:block}
+/* Chez moi */
+.st-qte{color:var(--doux);font-size:15px;white-space:nowrap;padding-left:8px}
+.st-dlc{display:block;font-size:13px;color:var(--doux)}
+.st-dlc.bientot{color:#B4621B;font-weight:600}.st-dlc.passe{color:var(--rouge);font-weight:600}
+.st-btn{flex:none;width:44px;height:56px;border:0;background:none;font-size:19px}
 </style>
 </head>
 <body>
@@ -197,6 +202,8 @@ textarea.champ{min-height:120px;resize:vertical;line-height:1.5}
 <main>
   <!-- LISTE -->
   <section class="vue active" id="v-liste">
+    <div class="seg" id="l-seg"><button data-l="courses" class="on">À acheter</button><button data-l="stock">Chez moi</button></div>
+    <div id="l-courses">
     <form class="ajout" id="f-ajout" autocomplete="off">
       <input id="nom" placeholder="Ajouter un article" enterkeyhint="done" autocapitalize="sentences" aria-label="Article">
       <input id="qte" placeholder="Qté" aria-label="Quantité">
@@ -221,9 +228,19 @@ textarea.champ{min-height:120px;resize:vertical;line-height:1.5}
       </div>
       <button class="btn btn-p" id="b-coller" style="width:100%;margin-top:10px;display:none">Coller la liste des Rappels</button>
     </div>
+    </div>
+    <div id="l-stock" hidden>
+      <form class="ajout" id="s-ajout" autocomplete="off">
+        <input id="s-nom" placeholder="Ajouter (ex. tofu)" enterkeyhint="done" autocapitalize="sentences" aria-label="Aliment" style="flex:1">
+        <input id="s-qte" placeholder="Qté" aria-label="Quantité" style="width:84px;border-left:1px solid var(--ligne);text-align:center">
+        <button class="btn btn-p btn-plus" aria-label="Ajouter">+</button>
+      </form>
+      <div class="etiq" id="s-cat"></div>
+      <div id="s-listes"></div>
+    </div>
 
     <div class="bloc">
-      <h2>Sauvegarde <small style="float:right;font-weight:400;color:var(--doux);font-size:13px">version 11</small></h2>
+      <h2>Sauvegarde <small style="float:right;font-weight:400;color:var(--doux);font-size:13px">version 12</small></h2>
       <p>Vos données restent dans ce téléphone. Gardez une copie de temps en temps (dans Fichiers ou iCloud Drive).</p>
       <div class="rang">
         <button class="btn btn-s" id="b-sauver">Sauvegarder</button>
@@ -265,7 +282,7 @@ textarea.champ{min-height:120px;resize:vertical;line-height:1.5}
 
   <!-- COURSES FAITES (étape 4) -->
   <section class="vue" id="v-suivi">
-    <div class="seg"><button data-s="jour" class="on">Aujourd'hui</button><button data-s="courses">Courses faites</button></div>
+    <div class="seg" id="s-seg"><button data-s="jour" class="on">Aujourd'hui</button><button data-s="courses">Courses faites</button></div>
     <div id="s-jour">
       <div class="jour-nav"><button id="j-prec" aria-label="Jour précédent">‹</button><b id="j-date"></b><button id="j-suiv" aria-label="Jour suivant">›</button></div>
       <div class="resume" id="j-resume"></div>
@@ -295,7 +312,7 @@ textarea.champ{min-height:120px;resize:vertical;line-height:1.5}
 'use strict';
 /* ---------- Données ---------- */
 const CLE = 'assiette';
-const VIDE = () => ({ v: 1, liste: [], frequents: {}, recettes: [], courses: [], journal: {}, aliments: [], objectifs: null });
+const VIDE = () => ({ v: 1, stock: [], liste: [], frequents: {}, recettes: [], courses: [], journal: {}, aliments: [], objectifs: null });
 let D = charger();
 
 function charger() {
@@ -344,7 +361,7 @@ function afficherListe() {
   $('#t-faits').style.display = faits.length ? '' : 'none';
   $('#t-faits span').textContent = `Dans le panier · ${faits.length}`;
   $('#vide').style.display = D.liste.length ? 'none' : '';
-  if ($('#v-liste.active')) $('#sous-titre').textContent = afaire.length ? `${afaire.length} article${afaire.length > 1 ? 's' : ''} à acheter` : 'Rien à acheter';
+  if ($('#v-liste.active') && L.vue === 'courses') $('#sous-titre').textContent = afaire.length ? `${afaire.length} article${afaire.length > 1 ? 's' : ''} à acheter` : 'Rien à acheter';
 }
 
 function suggestions() {
@@ -504,6 +521,11 @@ const racine = m => m.replace(/(s|x)$/, '');
 function chercher() {
   const q = norm($('#r-cherche').value).replace(/[,;]/g, ' ');
   const mots = q.split(/[\s']+/).filter(m => m.length > 1 && !MOTS_VIDES.has(m)).map(racine);
+  if (R.filtre === 'stock') {
+    const l = D.recettes.map(r => ({ r, t: r.ingredients.filter(i => chezMoi(i.nom)).length, n: r.ingredients.length }))
+      .filter(x => x.t).sort((a, b) => b.t / b.n - a.t / a.n || b.t - a.t);
+    return { liste: l, n: 0, stock: 1 };
+  }
   let liste = D.recettes.filter(r => !R.filtre || r.etiquettes.includes(R.filtre)).map(r => {
     const titre = norm(r.titre), ingr = r.ingredients.map(i => norm(i.nom));
     const t = mots.filter(m => titre.includes(m) || ingr.some(n => n.split(/\s+/).some(x => racine(x).startsWith(m)))).length;
@@ -522,15 +544,15 @@ function afficherRecettes() {
 }
 
 function afficherCartes() {
-  $('#r-etiq').innerHTML = ETIQUETTES.map(e => `<button type="button" class="puce${R.filtre === e ? ' on' : ''}" data-e="${e}">${maj(e)}</button>`).join('');
-  const { liste, n } = chercher();
-  $('#r-cartes').innerHTML = liste.length ? liste.map(({ r, t }) => `
+  $('#r-etiq').innerHTML = `<button type="button" class="puce${R.filtre === 'stock' ? ' on' : ''}" data-e="stock">🧊 Avec ce que j'ai</button>` + ETIQUETTES.map(e => `<button type="button" class="puce${R.filtre === e ? ' on' : ''}" data-e="${e}">${maj(e)}</button>`).join('');
+  const { liste, n, stock } = chercher();
+  $('#r-cartes').innerHTML = liste.length ? liste.map(({ r, t, n: ni }) => `
     <button class="carte" data-id="${r.id}">
       <span class="vign" ${r.photo ? `style="background-image:url(${r.photo})"` : ''}>${r.photo ? '' : '🍲'}</span>
       <span style="min-width:0"><b>${esc(r.titre)}</b>
-      <small>${r.portions} pers.${r.temps ? ' · ' + r.temps + ' min' : ''} · ≈ ${kc(nutRecette(r).kcal)} kcal${n > 1 ? ` · ${t}/${n} trouvés` : ''}</small>
+      <small>${r.portions} pers.${r.temps ? ' · ' + r.temps + ' min' : ''} · ≈ ${kc(nutRecette(r).kcal)} kcal${stock ? `<br><b style="display:inline;color:var(--vert)">${t}/${ni} ingrédients chez moi</b>` : n > 1 ? ` · ${t}/${n} trouvés` : ''}</small>
       <span class="tags">${r.etiquettes.map(e => `<span class="tag">${e}</span>`).join('')}</span></span>
-    </button>`).join('') : `<p class="vide">${D.recettes.length ? 'Aucune recette ne correspond.' : 'Aucune recette pour l\'instant. Touchez + pour en créer une.'}</p>`;
+    </button>`).join('') : `<p class="vide">${stock ? 'Notez d\'abord ce que vous avez dans Liste → Chez moi.' : D.recettes.length ? 'Aucune recette ne correspond.' : 'Aucune recette pour l\'instant. Touchez + pour en créer une.'}</p>`;
 }
 
 function afficherFiche() {
@@ -1615,7 +1637,7 @@ function reparerCalcium() {
 }
 function afficherSuivi() {
   $('#s-jour').hidden = S.seg !== 'jour'; $('#s-courses').hidden = S.seg !== 'courses';
-  document.querySelectorAll('.seg button').forEach(b => b.classList.toggle('on', b.dataset.s === S.seg));
+  document.querySelectorAll('#s-seg button').forEach(b => b.classList.toggle('on', b.dataset.s === S.seg));
   $('#titre').textContent = S.seg === 'jour' ? 'Suivi' : 'Courses faites';
   if (S.seg === 'courses') return afficherCourses();
   reparerCalcium();
@@ -1659,7 +1681,7 @@ $('#j-resume').addEventListener('click', () => {
   const c = prompt('Objectif minimum de calcium par jour (mg) :', o.ca || ''); if (c === null) return;
   D.objectifs = { kcal: n(k), p: n(p), ca: n(c) }; enregistrer(); afficherSuivi();
 });
-$('.seg').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { S.seg = b.dataset.s; afficherSuivi(); } });
+$('#s-seg').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { S.seg = b.dataset.s; afficherSuivi(); } });
 $('#j-prec').addEventListener('click', () => { S.jour = jourCle(new Date(new Date(S.jour + 'T12:00') - 864e5)); afficherSuivi(); });
 $('#j-suiv').addEventListener('click', () => { S.jour = jourCle(new Date(new Date(S.jour + 'T12:00').getTime() + 864e5)); afficherSuivi(); });
 $('#j-repas').addEventListener('click', e => {
@@ -1822,6 +1844,7 @@ $('#c-nouv').addEventListener('click', () => {
     <div class="choix" style="padding:0 10px" id="c-arts">${coches.map(n => ligneArt(n)).join('') || '<p class="vide" style="padding:14px">Aucun article coché dans la liste.</p>'}</div>
     <div class="barre" style="margin-top:8px"><input class="champ" id="c-plus" placeholder="Ajouter un article"><button type="button" class="btn btn-s" id="c-plus-b">+</button></div>
     ${coches.length ? '<label style="display:flex;gap:10px;align-items:center;font-weight:500;color:var(--texte)"><input type="checkbox" name="retirer" checked style="width:22px;height:22px"> Retirer ces articles de la liste</label>' : ''}
+    <label style="display:flex;gap:10px;align-items:center;font-weight:500;color:var(--texte)"><input type="checkbox" name="ranger" checked style="width:22px;height:22px"> Les ranger dans « Chez moi »</label>
     <div class="col"><button class="btn btn-p">Enregistrer</button></div></form>`);
   const f = $('#c-f');
   $('#c-mag').onclick = e => { const b = e.target.closest('.puce'); if (!b) return;
@@ -1834,10 +1857,83 @@ $('#c-nouv').addEventListener('click', () => {
     e.preventDefault();
     const mag = $('#c-mag .puce.on').textContent, arts = [...f.querySelectorAll('#c-arts input:not(:disabled)')].map(i => ({ nom: i.dataset.nom, prix: prix(i.value) }));
     D.courses.push({ id: id(), date: f.date.value, magasin: mag === 'Autre' ? (f.autre.value.trim() || 'Autre') : mag, montant: prix(f.montant.value) || 0, articles: arts });
+    if (f.ranger.checked) arts.forEach(a => { const l = D.liste.find(x => norm(x.nom) === norm(a.nom)); ranger(a.nom, l ? l.qte : ''); });
     if (f.retirer && f.retirer.checked) { const k = new Set(arts.map(a => norm(a.nom))); D.liste = D.liste.filter(a => !(a.fait && k.has(norm(a.nom)))); }
     enregistrer(); fermer(); S.seg = 'courses'; afficherSuivi(); afficherListe(); toast('Course enregistrée');
   };
 });
+
+/* ---------- Chez moi : frigo et placards ---------- */
+const CATS = [['frais', 'Frigo · frais', '🧊'], ['fl', 'Fruits et légumes', '🥕'], ['sec', 'Placard · sec', '🫙']];
+let L = { vue: 'courses', cat: null };
+function catAuto(nom) {
+  const a = trouverAliment(nom);
+  if (!a) return 'sec';
+  if (/L|F/.test(a.f) || /citron|ail|pomme de terre|patate/.test(norm(a.nom))) return 'fl';
+  if (/oeuf|tofu|tempeh|seitan|fromage|skyr|yaourt|lait|creme|feta|mozzarella|comte|parmesan|chevre|camembert|ricotta|beurre|petit|brebis|roquefort|saumon|crevette|moule|houmous|pesto|falafel|lentilles cuites|pois chiches cuits|haricots? .*cuits|riz cuit|pates cuites/.test(norm(a.nom)) && !/boite|vegetale|avoine|soja enrichie/.test(norm(a.nom))) return 'frais';
+  return 'sec';
+}
+const joursAvant = d => Math.round((new Date(d + 'T12:00') - new Date(jourCle(new Date()) + 'T12:00')) / 864e5);
+function ranger(nom, qte = '', cat) {
+  nom = maj(nom.trim()); if (!nom) return;
+  D.stock = D.stock || [];
+  const ex = D.stock.find(x => norm(x.nom) === norm(nom));
+  if (ex) { if (qte) ex.qte = qte; return; }
+  D.stock.push({ id: id(), nom, qte: qte.trim(), cat: cat || catAuto(nom), dlc: '' });
+}
+function afficherStock() {
+  D.stock = D.stock || [];
+  $('#s-cat').innerHTML = '<small style="color:var(--doux);align-self:center;flex:none">Ranger dans<br>(sinon auto) :</small>' + CATS.map(([k, n]) =>
+    `<button type="button" class="puce${L.cat === k ? ' on' : ''}" data-cat="${k}">${n}</button>`).join('');
+  $('#s-listes').innerHTML = !D.stock.length ? '<p class="vide">Rien de noté. Ajoutez ce que vous avez chez vous, ou enregistrez une course : ses articles peuvent être rangés ici.</p>'
+    : CATS.map(([k, n, ico]) => {
+      const l = D.stock.filter(x => x.cat === k).sort((a, b) => (a.dlc || '9') .localeCompare(b.dlc || '9') || a.nom.localeCompare(b.nom, 'fr'));
+      if (!l.length) return '';
+      return `<div class="titre-sec"><span>${ico} ${n} · ${l.length}</span></div><ul class="liste">${l.map(x => {
+        const j = x.dlc ? joursAvant(x.dlc) : null;
+        const dlc = j == null ? '' : `<span class="st-dlc ${j < 0 ? 'passe' : j <= 2 ? 'bientot' : ''}">${j < 0 ? 'Date dépassée' : j === 0 ? "À finir aujourd'hui" : j === 1 ? 'À finir demain' : 'À finir avant le ' + new Date(x.dlc + 'T12:00').toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })}</span>`;
+        return `<li class="art" data-s="${x.id}"><div class="lib" data-a="edit" style="padding-left:16px"><b>${esc(x.nom)}</b>${dlc}</div>
+          <span class="st-qte" data-a="edit">${esc(x.qte)}</span>
+          <button class="st-btn" data-a="fini" aria-label="Fini, ajouter à la liste de courses">🛒</button>
+          <button class="suppr" data-a="suppr" aria-label="Retirer">×</button></li>`;
+      }).join('')}</ul>`;
+    }).join('') + '<p class="infos" style="text-align:center;margin-top:12px">Touchez un aliment pour changer sa quantité ou sa date. 🛒 = fini, à racheter.</p>';
+  if ($('#v-liste.active')) $('#sous-titre').textContent = D.stock.length ? `${D.stock.length} aliment${D.stock.length > 1 ? 's' : ''} chez moi` : '';
+}
+function vueListe(v) {
+  L.vue = v; $('#l-courses').hidden = v !== 'courses'; $('#l-stock').hidden = v !== 'stock';
+  $('#l-seg').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.l === v));
+  $('#titre').textContent = v === 'stock' ? 'Chez moi' : 'Liste';
+  v === 'stock' ? afficherStock() : afficherListe();
+}
+$('#l-seg').addEventListener('click', e => { const b = e.target.closest('button'); if (b) vueListe(b.dataset.l); });
+$('#s-cat').addEventListener('click', e => { const b = e.target.closest('[data-cat]'); if (b) { L.cat = L.cat === b.dataset.cat ? null : b.dataset.cat; afficherStock(); } });
+$('#s-ajout').addEventListener('submit', e => {
+  e.preventDefault(); if (!$('#s-nom').value.trim()) return;
+  ranger($('#s-nom').value, $('#s-qte').value, L.cat);
+  $('#s-nom').value = ''; $('#s-qte').value = ''; enregistrer(); afficherStock(); $('#s-nom').focus();
+});
+$('#s-listes').addEventListener('click', e => {
+  const b = e.target.closest('[data-a]'); if (!b) return;
+  const i = D.stock.findIndex(x => x.id === b.closest('li').dataset.s), x = D.stock[i]; if (!x) return;
+  if (b.dataset.a === 'suppr') { D.stock.splice(i, 1); enregistrer(); return afficherStock(); }
+  if (b.dataset.a === 'fini') { D.stock.splice(i, 1); ajouterArticle(x.nom); enregistrer(); afficherStock(); return toast(`${x.nom} ajouté à la liste de courses`); }
+  feuille(`<h2>${esc(x.nom)}</h2><form id="st-f" class="form">
+    <label>Quantité</label><input class="champ" name="qte" value="${esc(x.qte)}" placeholder="ex. 500 g, 3, ½ paquet">
+    <label>Rangé dans</label><div class="chips" id="st-cat">${CATS.map(([k, n]) => `<button type="button" class="puce${x.cat === k ? ' on' : ''}" data-cat="${k}">${n}</button>`).join('')}</div>
+    <label>À finir avant (facultatif)</label><input class="champ" type="date" name="dlc" value="${x.dlc || ''}">
+    <div class="col"><button class="btn btn-p">Enregistrer</button></div></form>`);
+  let cat = x.cat;
+  $('#st-cat').onclick = ev => { const c = ev.target.closest('[data-cat]'); if (!c) return; cat = c.dataset.cat; $('#st-cat').querySelectorAll('.puce').forEach(p => p.classList.toggle('on', p === c)); };
+  $('#st-f').onsubmit = ev => { ev.preventDefault(); x.qte = ev.target.qte.value.trim(); x.dlc = ev.target.dlc.value; x.cat = cat; enregistrer(); fermer(); afficherStock(); };
+});
+// Recettes réalisables avec ce que j'ai
+function chezMoi(nomIngr) {
+  const a = trouverAliment(nomIngr);
+  if (a && !a.kcal && !a.ca) return true; // eau, sel, épices : supposés disponibles
+  const k = cleMot(nomIngr);
+  return (D.stock || []).some(x => { const b = trouverAliment(x.nom), c = cleMot(x.nom); return (a && b && a === b) || k.includes(c) || c.includes(k); });
+}
 
 /* ---------- Onglets ---------- */
 const TITRES = { liste: 'Liste', recettes: 'Recettes', suivi: 'Suivi' };
@@ -1846,14 +1942,14 @@ function onglet(v) {
   document.querySelectorAll('.vue').forEach(s => s.classList.toggle('active', s.id === 'v-' + v));
   $('#titre').textContent = TITRES[v];
   $('#sous-titre').textContent = '';
-  if (v === 'liste') afficherListe();
+  if (v === 'liste') vueListe(L.vue);
   if (v === 'recettes') { R.vue = 'liste'; afficherRecettes(); }
   if (v === 'suivi') afficherSuivi();
   window.scrollTo(0, 0);
 }
 document.querySelectorAll('nav button').forEach(b => b.addEventListener('click', () => onglet(b.dataset.v)));
 
-function toutAfficher() { afficherListe(); suggestions(); afficherCartes(); if ($('#v-suivi.active')) afficherSuivi(); }
+function toutAfficher() { afficherListe(); afficherStock(); suggestions(); afficherCartes(); if ($('#v-suivi.active')) afficherSuivi(); }
 toutAfficher();
 importerAdresse();
 
