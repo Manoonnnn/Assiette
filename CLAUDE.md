@@ -1,0 +1,12 @@
+# Assiette : PWA iPhone (liste de courses, recettes, courses faites)
+- Réponses courtes en français, sans résumé ni code recopié dans le chat. Modifier par petits morceaux, chercher plutôt que tout relire.
+- Pas de framework, de dépendance ni de build. Seulement `index.html` (HTML+CSS+JS), `manifest.webmanifest`, `sw.js` et les icônes fournies (ne pas les redessiner).
+- Vérification minimale : la page s'ouvre sans erreur dans la console. Pas de tests lourds.
+- Couleurs : vert sapin #03362D, crème #FAF6F0. Interface sobre, gros boutons, une main, 3 onglets (Liste, Recettes, Courses faites).
+- Données : un objet JSON `D` dans localStorage['assiette'] {liste, frequents, recettes, courses, reperes}. Sauvegarde/restauration en fichier JSON.
+- Hors ligne : `sw.js` (réseau d'abord, cache ensuite). Incrémenter VERSION à chaque mise en ligne.
+- Rappels : raccourci « Assiette vers Rappels » (shortcuts://run-shortcut?...&input=text) ; retour via `#import=` (fusion sans doublons, clé = norm(nom)).
+- Hébergement : GitHub Pages, dépôt public `assiette`. Aucune donnée perso dans le code.
+- Alimentation : sans calories ni pesée. Tend vers le végétarien, petit budget, bio, de saison. Protéines : œufs, lentilles, pois cassés, pois chiches, tofu, PST, fromage blanc, skyr.
+- Contraintes de cuisine pour TOUTE recette proposée : une casserole moyenne, une petite poêle inox (ça accroche), deux feux, micro-ondes, PAS DE FOUR, petit frigo, pas de congélateur.
+- Cuisson à l'huile de coco, huile d'olive pour l'assaisonnement. Lentilles à cuisson rapide (8 min) : peu de liquide.
